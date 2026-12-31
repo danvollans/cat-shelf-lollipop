@@ -1,1 +1,38 @@
-# cat-shelf-lollipop
+# Lollipop
+
+A small candy dragon for [cat shelf](https://github.com/danvollans/cat-shelf). Lollipop hovers over the shelf, flies from one to the next, blows bubbles and small puffs of fire, does backflips in the air, summons crystals, and curls up to sleep like a cat.
+
+## Use Lollipop
+
+Download `lollipop.character` from the releases of this repository. In the desktop widget, on Windows or Mac, choose **Character > Load a module...** in the menu of the cat's head and pick the file. For the projector and everything else, see [Load a character module](https://github.com/danvollans/cat-shelf/blob/main/wiki/modules.md).
+
+With voice control on, say "hey lollipop" and then "blow bubbles", "breathe fire", "do a backflip", "show me your crystals", "fly around" or "go to sleep".
+
+## Change Lollipop, or make your own
+
+Everything about Lollipop is in this repository, and there is no 3D model file: `render/lollipop_rig.py` builds the dragon from simple shapes. Fork it to make a character of your own: [Making a new character](https://github.com/danvollans/cat-shelf/blob/main/wiki/new-character.md) goes through it step by step.
+
+| File | What is in it |
+| --- | --- |
+| `module/character.json` | The name and what you can say |
+| `module/character.py` | What needs more than pictures: flying to another shelf, waking up |
+| `render/lollipop_rig.py` | The look |
+| `render/lollipop_clips.py` | The moves |
+| `render/fx.py` | The bubbles, the fire and the sparkles |
+
+```bash
+./build.sh --draft      # small pictures, for a quick look
+./build.sh              # full size
+```
+
+Both make `build/lollipop.character`, called after the `mode` in `character.json`. Drag it onto cat shelf's test window (`tryout.command`) to try it.
+
+## Publish a version
+
+On GitHub, go to **Actions > Build > Run workflow** and type a version number, such as `1.0.0`. GitHub draws all the pictures, tries every move in cat shelf, and publishes `lollipop.character` as a release. Cat shelf itself does not have to be built again.
+
+## License
+
+[MIT](LICENSE.md): reuse and change it as you like, and keep the copyright notice.
+
+The build started as a copy of [Zap](https://github.com/danvollans/cat-shelf-zap)'s.
