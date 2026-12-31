@@ -74,7 +74,12 @@ def clips():
     out["idle"] = idle
     rest = {}
 
-    out["turn"] = [blend(idle[0], {**idle[0], "yaw": -28}, i / 11) for i in range(12)]
+    # Turning ends as the mirror image of idle, because from there on the pictures are shown mirrored.
+    a = idle[0]
+    flip = lambda q: (-q[0], *q[1:4], -q[4], -q[5])
+    other = {**a, "yaw": -a["yaw"], "roll": -a["roll"], "other": 1, "head": (a["head"][0], -a["head"][1], -a["head"][2]), "tail": (-a["tail"][0], *a["tail"][1:]),
+             "left": flip(a["right"]), "right": flip(a["left"]), "footl": flip(a["footr"]), "footr": flip(a["footl"])}
+    out["turn"] = [plus(blend(a, other, i / 13), wing=18 * S(TAU * i / 13), lift=.02 * S(math.pi * i / 13)) for i in range(14)]
 
     # Flying: a small wind-up, then away, belly down.
     def cruise(i):
@@ -138,7 +143,7 @@ def clips():
     # Sleep like a cat: down to the shelf, a yawn, once around on the spot, and curl up.
     sit = {**FLOOR, "yaw": 24}
     yawn = {**sit, "head": (-16, 0, 0), "eyes": "closed", "mouth": "open", "squash": 1.03, "ears": -14}
-    land = [air(p, i * 2, 1 - i / 17) for i, p in enumerate(path((rest, 0), (dict(lift=.12, footl=(.13, -.20, -.02), footr=(-.13, -.20, -.02), wing=30), 11), (sit, 7)))]
+    land = [blend(p, air(p, i * 2 + 2), 1 - (i + 1) / 18) for i, p in enumerate(path((rest, 0), (dict(lift=.12, footl=(.13, -.20, -.02), footr=(-.13, -.20, -.02), wing=30), 11), (sit, 7)))]
     down = [idle[0]] + land + path((sit, 0), (yawn, 9), (plus(yawn, head=(-2, 3, 0)), 7), ({**sit, "eyes": "closed"}, 8))
     crawl = {**sit, "lift": .06, "footl": (.14, -.16, -.01), "footr": (-.14, -.16, -.01), "head": (12, 0, 0), "left": (.11, -.24, .06), "right": (-.11, -.24, .06)}
     n = 34
@@ -163,11 +168,11 @@ def clips():
         out["sleep"][i]["ears"] += k
     # Awake: up, a long stretch, and off the shelf again.
     stretch = {**sit, "yaw": 12, "head": (-20, 0, 0), "eyes": "closed", "mouth": "open", "squash": 1.05, "left": (.25, -.16, .46), "right": (-.25, -.16, .46), "fold": 0, "wing": 34, "sweep": 10}
-    up = path((snore(0), 0), (snore(0), 4), ({**sit, "yaw": 6, "eyes": "closed"}, 20), (stretch, 11), (plus(stretch, head=(-2, 3, 0), wing=6), 9), ({**sit, "yaw": 20, "fold": .3}, 8), ({**sit, "lift": .02, "squash": .92, "fold": 0, "wing": 45}, 6))
+    up = path((snore(0), 0), (snore(0), 4), ({**sit, "yaw": 6, "eyes": "closed"}, 20), (stretch, 11), (plus(stretch, head=(-2, 3, 0), wing=6), 9), ({**sit, "yaw": 20, "fold": .3}, 8), ({**sit, "lift": .058, "squash": .93, "fold": 0, "wing": 45}, 6))
     for p in up[:24]:
         p["eyes"] = "closed"
     top = path((up[-1], 0), (rest, 18))
-    out["wake"] = up + [air(p, 48 * (i + 1) / 18, (i + 1) / 18) for i, p in enumerate(top)]
+    out["wake"] = up + [blend(p, air(p, 48 * (i + 1) / 18), (i + 1) / 18) for i, p in enumerate(top)]
     return {k: [full(p) for p in v] for k, v in out.items()}
 
 

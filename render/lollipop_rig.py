@@ -18,7 +18,7 @@ UPRIGHT = [(0, .00, .50, .085, .085, 0, -1, 0), (0, .005, .40, .135, .125, 0, -1
 CURLED = [(.12, .02, .19, .100, .10, -.2, -.3, -1), (.07, .15, .20, .145, .14, -.1, -.4, -1), (-.12, .20, .215, .185, .18, 0, -.4, -1), (-.32, .12, .19, .180, .175, .4, -.2, -1), (-.43, -.03, .135, .125, .12, .4, 0, -1),
           (-.42, -.18, .085, .078, .075, .3, .2, -1), (-.34, -.29, .062, .056, .054, 0, .3, -1), (-.25, -.36, .052, .042, .042, 0, .3, -1), (-.17, -.40, .055, .032, .032, 0, .3, -1), (-.10, -.42, .08, .025, .025, 0, .3, -1)]
 
-REST = dict(yaw=28, pitch=0, roll=0, twist=0, x=0, lift=0, bob=0, squash=1.0, curl=0, arch=0, tail=(0, 0, 0), head=(0, 0, 0), neck=(0, 0, 0), eyes="open", mouth="smile",
+REST = dict(yaw=28, pitch=0, roll=0, twist=0, x=0, lift=0, bob=0, squash=1.0, curl=0, arch=0, other=0, tail=(0, 0, 0), head=(0, 0, 0), neck=(0, 0, 0), eyes="open", mouth="smile",
             left=(.20, -.23, .30), right=(-.20, -.23, .30), footl=(.125, -.13, .01, 20, 0, 12), footr=(-.125, -.13, .01, 20, 0, -12),
             wing=10, sweep=20, fold=0, ears=0, gems=0, gemturn=0, gemwide=1.0)
 
@@ -239,7 +239,7 @@ class Lollipop:
                                   self.ball("glint", e, m["glint"], (0, -.045, .0125), (.034, .024, .0145), u=32, v=16), self.ball("pupil", e, m["night"], (0, -.004, .0135), (.030, .036, .017), u=32, v=16),
                                   self.ball("shine", e, m["white"], (-.022, .038, .0225), (.022, .025, .008), u=24, v=12), self.ball("shine2", e, m["white"], (.024, -.022, .0255), (.010, .011, .005), u=16, v=8)]
             lash = self.tube("lash", neck, m["line"], .010)
-            self.bend(lash, [self.face(s * a, el, .006)[0] for a, el in ((20, 23), (28, 27.5), (36, 26.5), (44, 21), (53, 21))], [.25, .7, 1.0, 1.1, .25])
+            self.bend(lash, [self.face(s * a, el, .006)[0] for a, el in ((19, 18), (27, 26), (36, 26.5), (44, 20.5), (53, 22.5))], [.25, .7, 1.0, 1.1, .25])
             self.eyes["open"].append(lash)
             for kind, bow in (("closed", -1), ("happy", 1)):
                 t = self.tube(kind, neck, m["line"], .011)
@@ -329,6 +329,7 @@ class Lollipop:
         pts = []
         for k, (a, b) in enumerate(zip(UPRIGHT, CURLED)):
             q = [x + (y - x) * p["curl"] for x, y in zip(a, b)]
+            q[0], q[5] = q[0] * (1 - 2 * p["other"]), q[5] * (1 - 2 * p["other"])   # the tail swings to the other side
             w = max(0, (k - 3.5) / 5.5) ** 1.3
             q[0] += p["tail"][0] * w; q[1] += p["tail"][1] * w; q[2] += p["tail"][2] * w
             q[1] += p["arch"] * (1 - abs(k - 2) / 2 if k < 4 else 0)
@@ -366,8 +367,8 @@ class Lollipop:
         rad = math.radians
         turn = Matrix.Rotation(rad(p["roll"]), 4, "Y") @ Matrix.Rotation(rad(p["yaw"]), 4, "Z") @ Matrix.Rotation(rad(p["pitch"]), 4, "X") @ Matrix.Rotation(rad(p["twist"]), 4, "Z")
         mid, q = Vector((0, 0, .45)), p["squash"]
-        foot = 0 if p["roll"] or p["pitch"] else 1              # breathing keeps the feet still; turning goes around the middle
-        self.root.matrix_world = Matrix.Translation(Vector((p["x"], 0, p["lift"] + p["bob"])) + mid * (q if foot else 1)) @ turn @ Matrix.Diagonal((q ** -.5, q ** -.5, q, 1)) @ Matrix.Translation(-mid)
+        foot = 1 - soft((abs(p["roll"]) + abs(p["pitch"])) / 40)    # breathing keeps the feet still; turning goes around the middle
+        self.root.matrix_world = Matrix.Translation(Vector((p["x"], 0, p["lift"] + p["bob"])) + mid * (1 + (q - 1) * foot)) @ turn @ Matrix.Diagonal((q ** -.5, q ** -.5, q, 1)) @ Matrix.Translation(-mid)
         self.skin(p)
         k = p["curl"]
         c = Vector(self.at(0)[:3])
@@ -420,7 +421,7 @@ class Lollipop:
             a = math.tau * (i / len(self.gems)) + rad(p["gemturn"])
             g.hide_render = size < .02
             r = p["gemwide"]
-            at = Vector((p["x"] + (.72 * r * math.cos(a)), .56 * r * math.sin(a), p["lift"] + p["bob"] * .4 + .50 + .20 * math.sin(a * 2 + i * 2.1)))
+            at = Vector((p["x"] + (.72 * r * math.cos(a)), .56 * r * math.sin(a), p["lift"] + p["bob"] * .4 + .43 + .21 * math.sin(a) + .05 * math.sin(a * 2 + i * 2.1)))
             g.location, g.scale = at, [max(size, .001) * k for k in (.105, .105, .140)]
             g.rotation_euler = (.25 * math.sin(a + i), .30 * math.cos(a * 2 + i), a * 2 + i)
             self.spots.append((at, size))
