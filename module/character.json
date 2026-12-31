@@ -1,0 +1,13 @@
+{
+  "mode": "lollipop",
+  "name": "lollipop",
+  "title": "Lollipop",
+  "commands": {
+    "bubbles": ["blow bubbles", "make bubbles", "bubbles", "blow some bubbles"],
+    "fire": ["breathe fire", "blow fire", "fire", "make fire"],
+    "backflip": ["backflip", "do a backflip", "do a flip", "flip"],
+    "crystals": ["crystals", "make crystals", "show me your crystals", "magic crystals"],
+    "fly": ["fly", "fly around", "go fly", "fly away"],
+    "sleep": ["go to sleep", "take a nap", "nap time", "go to bed"]
+  }
+}
