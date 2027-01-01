@@ -1,0 +1,12 @@
+{
+  "color": "#a8325c",
+  "tiles": [
+    {"action": "bubbles", "say": "blow bubbles", "picture": "bubbles_039"},
+    {"action": "fire", "say": "breathe fire", "picture": "fire_042"},
+    {"action": "backflip", "say": "do a backflip", "picture": "backflip_019"},
+    {"action": "crystals", "say": "show me your crystals", "picture": "crystals_091"},
+    {"action": "fly", "say": "fly around", "picture": "fly_006"},
+    {"action": "sleep", "say": "go to sleep", "picture": "sleep_039", "with": "zzz", "color": "dark"},
+    {"action": "wakeup", "note": "ends the nap", "picture": "wake_034"}
+  ]
+}
